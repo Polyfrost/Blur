@@ -1,3 +1,7 @@
+## Legacy GUI Blur v6.3.6
+
+- Store config apart from Blur+ so the two no longer overwrite each other
+
 ## Legacy GUI Blur v6.3.5
 
 - Significantly improve blur shader performance based on modern MC versions
