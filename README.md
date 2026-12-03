@@ -6,7 +6,7 @@ Legacy GUI Blur adds configurable blur, gradients, and fade animations behind Mi
 
 ## Configuration
 
-Use Mod Menu's **Configure** button to open OneConfig, or edit `config/blur.json`. The file uses the same keys and formats as Blur+, so one file works with both. The 1.8.9 port also stores `enabled` and `radius` (this version has no vanilla menu-blur slider); Blur+ ignores both and drops them when it saves.
+Use Mod Menu's **Configure** button to open OneConfig, or edit `config/blur.json`. The file uses the same keys and formats as Blur+, so one file works with both. The 1.8.9 port also stores `enabled`, `radius` (this version has no vanilla menu-blur slider), and each gradient color's `Chroma` and `ChromaSpeed`; Blur+ ignores these and drops them when it saves.
 
 ## Build
 
