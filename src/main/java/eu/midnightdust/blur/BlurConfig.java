@@ -1,11 +1,16 @@
 package eu.midnightdust.blur;
 
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import net.fabricmc.loader.api.FabricLoader;
 import org.polyfrost.compose.render.PolyColor;
 import org.polyfrost.oneconfig.api.config.v1.Config;
 import org.polyfrost.oneconfig.api.config.v1.ConfigManager;
+import org.polyfrost.oneconfig.api.config.v1.Tree;
 import org.polyfrost.oneconfig.api.config.v1.annotations.Color;
 import org.polyfrost.oneconfig.api.config.v1.annotations.Dropdown;
 import org.polyfrost.oneconfig.api.config.v1.annotations.Include;
@@ -15,12 +20,22 @@ import org.polyfrost.oneconfig.api.config.v1.annotations.TextList;
 
 import java.io.IOException;
 import java.io.Reader;
+import java.lang.reflect.Field;
+import java.lang.reflect.Modifier;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
 
-/** OneConfig presentation and persistence for Blur+'s existing JSON schema. */
+/**
+ * OneConfig UI for Blur+'s config. {@code blur.json} is read and written in Blur+'s MidnightConfig schema so both
+ * ports can share one file; {@code enabled} and {@code radius} are extra keys only this port uses.
+ */
 public final class BlurConfig extends Config {
 	private static final String GENERAL = "General";
 	private static final String SCREENS = "Screens";
@@ -28,13 +43,16 @@ public final class BlurConfig extends Config {
 	private static final String ANIMATION = "Animation";
 	private static final String ADVANCED = "Advanced";
 
-	private static final String FILE = "legacyguiblur.json";
-	private static final String SHARED_FILE = "blur.json";
+	private static final String FILE = "blur.json";
+	private static final String LEGACY_FILE = "legacyguiblur.json";
+	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+	// set when blur.json could not be read or backed up, so saving would destroy the only copy
+	private static boolean writeBlocked;
 
 	public static final BlurConfig INSTANCE = new BlurConfig();
 
 	@Include
-	public static int configVersion = 4;
+	public static int configVersion = 3;
 
 	@Switch(title = "Enable GUI blur", description = "Disables blur on every screen without changing the individual screen settings.", category = GENERAL)
 	public static boolean enabled = true;
@@ -110,43 +128,185 @@ public final class BlurConfig extends Config {
 	}
 
 	@Override
-	protected void initialize(boolean byConfigManager) {
-		importSharedFile(ConfigManager.active().getFolder());
-		super.initialize(byConfigManager);
+	protected Tree makeTree() {
+		Tree tree = super.makeTree();
+		// throwing is the only way custom_save reports failure, so OneConfig can show its write-failed notice
+		if (tree != null) tree.addMetadata("custom_save", (Runnable) () -> {
+			if (!write()) throw new IllegalStateException("Failed to write " + FILE);
+		});
+		return tree;
 	}
 
-	private static void importSharedFile(Path folder) {
-		Path target = folder.resolve(FILE);
-		Path source = folder.resolve(SHARED_FILE);
-		if (Files.exists(target) || !Files.isRegularFile(source)) return;
-		try {
-			if (!isLegacyGuiBlurFile(source)) return;
-			Files.copy(source, target);
-			Blur.LOGGER.info("Imported {} from {}", target, source);
-		} catch (Exception e) {
-			Blur.LOGGER.warn("Failed to import {} from {}", target, source, e);
-		}
-	}
-
-	private static boolean isLegacyGuiBlurFile(Path file) throws IOException {
-		try (Reader reader = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
-			JsonElement json = new JsonParser().parse(reader);
-			if (!json.isJsonObject()) return false;
-			JsonObject object = json.getAsJsonObject();
-			if (object.has("enabled")) return true;
-			JsonElement color = object.get("gradientStartColor");
-			return color != null && color.isJsonObject();
-		}
-	}
-
-	public void load() {
-		int previousVersion = configVersion;
-		normalize();
-		if (previousVersion < 3) {
+	@Override
+	protected void onInitialized(Tree tree) {
+		Path legacy = read();
+		if (configVersion < 3) {
 			forceEnabledScreens = add(forceEnabledScreens, "mezz.jei.gui.recipes.RecipesGui");
 			forceEnabledScreens = add(forceEnabledScreens, "me.shedaniel.rei.impl.client.gui.screen.DefaultDisplayViewingScreen");
+			configVersion = 3;
 		}
-		save();
+		normalize();
+		// retire the legacy file only once blur.json holds its values, so a crash in between re-imports it
+		if (write() && legacy != null) {
+			try {
+				Files.move(legacy, legacy.resolveSibling(LEGACY_FILE + ".migrated"), StandardCopyOption.REPLACE_EXISTING);
+				Blur.LOGGER.info("Migrated {}", LEGACY_FILE);
+			} catch (IOException e) {
+				Blur.LOGGER.warn("Failed to retire {}", legacy, e);
+			}
+		}
+	}
+
+	private static Path file() {
+		return FabricLoader.getInstance().getConfigDir().resolve(FILE);
+	}
+
+	/** @return the legacy file to retire once its values are saved, or null if there was none */
+	private static Path read() {
+		JsonObject json = parse(file());
+		if (json != null) apply(json);
+		Path legacyPath = ConfigManager.active().getFolder().resolve(LEGACY_FILE);
+		JsonObject legacy = parse(legacyPath);
+		if (legacy == null) return null;
+		// legacyguiblur.json is the file this port last wrote, so it wins over Blur+'s values
+		apply(legacy);
+		Blur.LOGGER.info("Imported {}", LEGACY_FILE);
+		return legacyPath;
+	}
+
+	private static JsonObject parse(Path path) {
+		if (!Files.isRegularFile(path)) return null;
+		try (Reader reader = Files.newBufferedReader(path, StandardCharsets.UTF_8)) {
+			return new JsonParser().parse(reader).getAsJsonObject();
+		} catch (Exception e) {
+			Path backup = path.resolveSibling(path.getFileName() + ".corrupted");
+			Blur.LOGGER.warn("Failed to read {}, backing it up to {}", path, backup, e);
+			try {
+				Files.copy(path, backup, StandardCopyOption.REPLACE_EXISTING);
+			} catch (IOException ex) {
+				Blur.LOGGER.error("Failed to back up {}", path, ex);
+				if (path.equals(file())) writeBlocked = true;
+			}
+			return null;
+		}
+	}
+
+	private static void apply(JsonObject json) {
+		for (Field field : fields()) {
+			String name = field.getName();
+			try {
+				if (field.getType() == PolyColor.class) {
+					PolyColor color = readColor(json, name);
+					if (color != null) field.set(null, color);
+					continue;
+				}
+				JsonElement value = json.get(name);
+				if (value == null || value.isJsonNull()) continue;
+				// OneConfig wraps enums as {"class": ..., "value": ...}
+				if (value.isJsonObject()) value = value.getAsJsonObject().get("value");
+				field.set(null, GSON.fromJson(value, field.getType()));
+			} catch (Exception e) {
+				Blur.LOGGER.warn("Ignoring invalid config value {}", name, e);
+			}
+		}
+		// version 4 only appears in this port's own files and means the same as Blur+'s 3
+		if (configVersion == 4 && json.has("radius")) configVersion = 3;
+	}
+
+	private static PolyColor readColor(JsonObject json, String field) {
+		String key = colorKey(field);
+		JsonElement hex = json.get(key);
+		if (hex != null && hex.isJsonPrimitive()) {
+			JsonElement alpha = json.get(key + "Alpha");
+			int a = alpha != null && alpha.isJsonPrimitive() ? clamp(alpha.getAsInt(), 0, 255) : 75;
+			return chroma(new PolyColor(a << 24 | parseHex(hex.getAsString())), json, key + "Chroma", key + "ChromaSpeed");
+		}
+		JsonElement legacy = json.get(field);
+		if (legacy == null || !legacy.isJsonObject()) return null;
+		JsonObject object = legacy.getAsJsonObject();
+		JsonElement rgba = object.has("value") ? object.get("value") : object.get("rgba");
+		if (rgba == null || !rgba.isJsonArray() || rgba.getAsJsonArray().size() != 4) return null;
+		JsonArray c = rgba.getAsJsonArray();
+		return chroma(new PolyColor(c.get(3).getAsInt() << 24 | c.get(0).getAsInt() << 16 | c.get(1).getAsInt() << 8 | c.get(2).getAsInt()), object, "chroma", "chromaSpeed");
+	}
+
+	private static PolyColor chroma(PolyColor color, JsonObject json, String chromaKey, String speedKey) {
+		JsonElement chroma = json.get(chromaKey);
+		JsonElement speed = json.get(speedKey);
+		boolean enabled = chroma != null && chroma.isJsonPrimitive() && chroma.getAsBoolean();
+		return color.withChroma(enabled, speed != null && speed.isJsonPrimitive() ? speed.getAsFloat() : color.getChromaSpeed());
+	}
+
+	private static int parseHex(String hex) {
+		try {
+			return Integer.parseInt(hex.replace("#", ""), 16) & 0xFFFFFF;
+		} catch (NumberFormatException e) {
+			return 0;
+		}
+	}
+
+	private static boolean write() {
+		if (writeBlocked) return false;
+		JsonObject json = new JsonObject();
+		for (Field field : fields()) {
+			try {
+				Object value = field.get(null);
+				if (value instanceof PolyColor) {
+					PolyColor color = (PolyColor) value;
+					int argb = color.getRawArgb();
+					String key = colorKey(field.getName());
+					json.addProperty(key, String.format("#%06x", argb & 0xFFFFFF));
+					json.addProperty(key + "Alpha", argb >>> 24);
+					json.addProperty(key + "Chroma", color.getChroma());
+					json.addProperty(key + "ChromaSpeed", color.getChromaSpeed());
+				} else {
+					json.add(field.getName(), GSON.toJsonTree(value));
+				}
+			} catch (IllegalAccessException e) {
+				throw new IllegalStateException(e);
+			}
+		}
+		// keep options only Blur+ has, such as rainbowMode
+		JsonObject existing = parse(file());
+		if (existing != null) {
+			for (Map.Entry<String, JsonElement> entry : existing.entrySet()) {
+				String key = entry.getKey();
+				if (!json.has(key) && !key.equals("gradientStartColor") && !key.equals("gradientEndColor")) json.add(key, entry.getValue());
+			}
+		}
+		if (writeBlocked) return false;
+		Path file = file();
+		Path tmp = file.resolveSibling(FILE + ".tmp");
+		try {
+			Files.createDirectories(file.getParent());
+			Files.write(tmp, GSON.toJson(json).getBytes(StandardCharsets.UTF_8));
+			try {
+				Files.move(tmp, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+			} catch (AtomicMoveNotSupportedException e) {
+				Files.move(tmp, file, StandardCopyOption.REPLACE_EXISTING);
+			}
+			return true;
+		} catch (Exception e) {
+			Blur.LOGGER.error("Failed to write {}", file, e);
+			try {
+				Files.deleteIfExists(tmp);
+			} catch (IOException ignored) {
+			}
+			return false;
+		}
+	}
+
+	private static String colorKey(String field) {
+		return field.substring(0, field.length() - "Color".length());
+	}
+
+	private static List<Field> fields() {
+		List<Field> fields = new ArrayList<>();
+		for (Field field : BlurConfig.class.getDeclaredFields()) {
+			int modifiers = field.getModifiers();
+			if (Modifier.isPublic(modifiers) && Modifier.isStatic(modifiers) && !Modifier.isFinal(modifiers)) fields.add(field);
+		}
+		return fields;
 	}
 
 	public static boolean contains(String[] screens, String screen) {
@@ -154,7 +314,6 @@ public final class BlurConfig extends Config {
 	}
 
 	private static void normalize() {
-		configVersion = 4;
 		if (gradientStartColor == null) gradientStartColor = new PolyColor(75 << 24);
 		if (gradientEndColor == null) gradientEndColor = new PolyColor(75 << 24);
 		radius = clamp(radius, 0, 100);
