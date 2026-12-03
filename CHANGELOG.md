@@ -1,3 +1,8 @@
+## Legacy GUI Blur v6.3.7
+
+- Share blur.json with Blur+ using its config format, so settings match modern Blur
+- Migrate settings from legacyguiblur.json once
+
 ## Legacy GUI Blur v6.3.6
 
 - Store config apart from Blur+ so the two no longer overwrite each other
