@@ -186,7 +186,7 @@ public final class BlurRenderer extends GuiElement {
 		return matrix;
 	}
 
-	private static void closeShader() {
+	public static void closeShader() {
 		if (shader != null) shader.close();
 		shader = null;
 		shaderMain = null;
