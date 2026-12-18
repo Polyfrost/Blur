@@ -1,3 +1,12 @@
+## Legacy GUI Blur v6.3.8
+
+- Share the on/off switch with Blur+ through OneConfig, so Blur+ rewriting blur.json no longer turns blur back on
+- Share the radius with newer versions' Menu Background Blurriness in options.txt (default 5, max 20), a custom radius from blur.json carries over
+- Blur in 3 rounds like newer versions, still at reduced resolution
+- Match Blur+'s option names and layout
+- Reduce blur on the same screens as Blur+
+- Stop rebuilding the blur shader every time a screen opens
+
 ## Legacy GUI Blur v6.3.7
 
 - Share blur.json with Blur+ using its config format, so settings match modern Blur
