@@ -61,6 +61,7 @@ public final class BlurRenderer extends GuiElement {
 		if (blurTarget) reduced = isReducedBlur(minecraft.screen);
 		float blurRadius = BlurConfig.radius * (reduced ? 0.5F : 1F);
 		int scale = downscaleFor(blurRadius);
+		if (scale == 1 && blurRadius * blurProgress < 1F) return;
 		if (!loadShader(minecraft, scale)) return;
 		for (PostPass pass : ((PostChainAccessor) shader).blur$getPasses()) {
 			Uniform radius = pass.getEffect().getUniform("Radius");
@@ -212,7 +213,7 @@ public final class BlurRenderer extends GuiElement {
 	}
 
 	private static boolean shouldBlur(Screen screen) {
-		if (!BlurToggle.enabled() || screen == null) return false;
+		if (screen == null) return false;
 		String name = screen.getClass().getName();
 		if (BlurConfig.contains(BlurConfig.forceDisabledScreens, name)) return false;
 		if (BlurConfig.contains(BlurConfig.forceEnabledScreens, name)) return true;
