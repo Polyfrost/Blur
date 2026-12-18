@@ -1,6 +1,6 @@
 {
     "vertex": "sobel",
-    "fragment": "fade_in_blur",
+    "fragment": "legacy_gui_blur",
     "attributes": [ "Position" ],
     "samplers": [
         { "name": "DiffuseSampler" }

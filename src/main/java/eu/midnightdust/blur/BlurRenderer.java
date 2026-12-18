@@ -24,8 +24,9 @@ import java.io.IOException;
 
 public final class BlurRenderer extends GuiElement {
 	private static final Identifier SHADER = new Identifier(Blur.MOD_ID, "shaders/post/fade_in_blur.json");
-	private static final String BLUR_PROGRAM = "fade_in_blur";
-	private static final String COPY_PROGRAM = "fade_in_blur_copy";
+	// programs share the minecraft namespace on 1.8.9; OneConfig ships a fade_in_blur that would replace ours
+	private static final String BLUR_PROGRAM = "legacy_gui_blur";
+	private static final String COPY_PROGRAM = "legacy_gui_blur_copy";
 	private static final BlurRenderer GUI = new BlurRenderer();
 
 	private static PostChain shader;
