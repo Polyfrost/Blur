@@ -2,6 +2,7 @@ plugins {
 	java
 	id("net.fabricmc.fabric-loom-remap") version "1.20.+"
 	id("ploceus") version "1.20.+"
+	id("me.modmuss50.mod-publish-plugin") version "2.2.1"
 }
 
 group = "eu.midnightdust.blur"
@@ -70,4 +71,45 @@ java {
 	sourceCompatibility = JavaVersion.VERSION_25
 	targetCompatibility = JavaVersion.VERSION_25
 	withSourcesJar()
+}
+
+val modVersion = version.toString().substringBefore('+')
+val modrinthToken = listOf("oneconfig.publish.modrinth.token", "publish.modrinth.token", "modrinth.token")
+	.firstNotNullOfOrNull { findProperty(it) }?.toString()?.takeIf { it.isNotBlank() }
+
+fun currentChangelogSection(): String? {
+	val file = rootProject.file("CHANGELOG.md")
+	if (!file.exists()) return null
+	val lines = file.readLines()
+	val start = lines.indexOfFirst { it.startsWith("## ") && it.trimEnd().endsWith(" v$modVersion") }
+	if (start < 0) return null
+	val end = (start + 1 until lines.size).firstOrNull { lines[it].startsWith("#") } ?: lines.size
+	return lines.subList(start + 1, end).joinToString("\n").trim().takeIf { it.isNotEmpty() }
+}
+
+val validateChangelog = tasks.register("validateChangelog") {
+	doLast {
+		if (currentChangelogSection() == null) throw GradleException("CHANGELOG.md has no section for v$modVersion.")
+	}
+}
+
+tasks.publishMods.configure {
+	dependsOn(validateChangelog)
+}
+
+publishMods {
+	file = tasks.remapJar.flatMap { it.archiveFile }
+	displayName = "Legacy GUI Blur ${project.version}"
+	version = project.version.toString()
+	changelog = providers.provider { currentChangelogSection() ?: throw GradleException("CHANGELOG.md has no section for v$modVersion.") }
+	type = STABLE
+	modLoaders.add("ornithe")
+	dryRun = modrinthToken == null
+
+	modrinth {
+		projectId = "DAQQfcTq"
+		accessToken = modrinthToken.orEmpty()
+		minecraftVersions.add("1.8.9")
+		requires("oneconfig")
+	}
 }
