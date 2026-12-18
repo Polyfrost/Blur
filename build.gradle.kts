@@ -9,6 +9,7 @@ version = "6.3.7+mc1.8.9-fabric"
 base.archivesName = "LegacyGuiBlur"
 
 val oneConfigVersion = "1.11.3"
+val modTogglesVersion = "1.0.0"
 
 repositories {
 	mavenLocal()
@@ -50,6 +51,7 @@ dependencies {
 	for (module in arrayOf("config", "config-impl", "events", "internal", "ui", "utils", "hud")) {
 		implementation("org.polyfrost.oneconfig:$module:$oneConfigVersion")
 	}
+	implementation("org.polyfrost.oneconfig:mod-toggles:$modTogglesVersion")
 }
 
 tasks.processResources {

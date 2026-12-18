@@ -15,7 +15,8 @@
   "environment": "client",
   "entrypoints": {
 	"client-init": ["eu.midnightdust.blur.Blur"],
-	"modmenu": ["eu.midnightdust.blur.BlurModMenu"]
+	"modmenu": ["eu.midnightdust.blur.BlurModMenu"],
+	"oneconfig:toggle": ["eu.midnightdust.blur.BlurToggle"]
   },
   "mixins": ["blur.mixins.json"],
   "depends": {
