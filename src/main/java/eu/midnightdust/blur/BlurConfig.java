@@ -41,8 +41,7 @@ import java.util.Map;
 public final class BlurConfig extends Config {
 	private static final String SCREENS = "Screens";
 	private static final String STYLE = "Style";
-	private static final String ANIMATION = "Animation";
-	private static final String ADVANCED = "Advanced";
+	private static final String ANIMATIONS = "Animations";
 
 	private static final String FILE = "blur.json";
 	private static final String LEGACY_FILE = "legacyguiblur.json";
@@ -58,70 +57,70 @@ public final class BlurConfig extends Config {
 	@Include
 	public static int configVersion = 3;
 
-	@Switch(title = "Blur containers", category = SCREENS)
+	@Switch(title = "Apply Blur to Containers", category = SCREENS)
 	public static boolean blurContainers = true;
 
-	@Switch(title = "Blur books", category = SCREENS)
+	@Switch(title = "Apply Blur to Books", category = SCREENS)
 	public static boolean blurBooks = true;
 
-	@Switch(title = "Blur signs", category = SCREENS)
+	@Switch(title = "Apply Blur to Signs", category = SCREENS)
 	public static boolean blurSigns = true;
 
-	@Switch(title = "Blur command blocks", category = SCREENS)
+	@Switch(title = "Apply Blur to Command Blocks", category = SCREENS)
 	public static boolean blurCommandBlocks = true;
 
-	@Switch(title = "Blur death screen", category = SCREENS)
+	@Switch(title = "Apply Blur to Death Screen", category = SCREENS)
 	public static boolean blurDeathScreen = false;
 
-	@Switch(title = "Blur title screen", category = SCREENS)
+	@Switch(title = "Apply Blur to Title Screen", category = SCREENS)
 	public static boolean blurTitleScreen = false;
 
-	@Switch(title = "Darken title screen", category = SCREENS)
+	@Switch(title = "Darken Title Screen Background", category = SCREENS)
 	public static boolean darkenTitleScreen = false;
 
-	@Switch(title = "Reduce container blur", category = SCREENS)
+	@Switch(title = "Reduce Blur on In-Game Screens", category = SCREENS)
 	public static boolean reduceInGameBlur = false;
 
-	@Switch(title = "Show screen ID", category = ADVANCED)
+	@Switch(title = "Show Screen ID", description = "Shows the current screen's ID in the top left corner of the game window. Use it to find screen IDs to add to the fields below.", category = SCREENS, subcategory = "Advanced")
 	public static boolean showScreenID = false;
 
-	@TextList(title = "Always blur these screens", category = ADVANCED)
+	@TextList(title = "Force-enabled Screens", description = "Screens where the blur should be force-enabled", category = SCREENS, subcategory = "Advanced")
 	public static String[] forceEnabledScreens = {
 		"dev.emi.emi.screen.RecipeScreen",
 		"mezz.jei.gui.recipes.RecipesGui",
 		"me.shedaniel.rei.impl.client.gui.screen.DefaultDisplayViewingScreen"
 	};
 
-	@TextList(title = "Never blur these screens", category = ADVANCED)
+	@TextList(title = "Force-disabled Screens", description = "Screens where the blur should be force-disabled", category = SCREENS, subcategory = "Advanced")
 	public static String[] forceDisabledScreens = {
 		"net.irisshaders.iris.gui.screen.ShaderPackScreen"
 	};
 
-	@Switch(title = "Use gradient", category = STYLE)
-	public static boolean useGradient = true;
-
-	@Slider(title = "Blur radius", description = "Shared with Menu Background Blurriness on newer versions.", category = STYLE, min = 0, max = MenuBlurriness.MAX)
+	@Slider(title = "Radius", description = "Shared with Menu Background Blurriness on newer versions.", category = STYLE, subcategory = "Blur", min = 0, max = MenuBlurriness.MAX)
 	public static int radius = MenuBlurriness.DEFAULT;
 
-	@Color(title = "Gradient start color", category = STYLE, alpha = true)
+	@Switch(title = "Gradient as Background", category = STYLE, subcategory = "Gradient")
+	public static boolean useGradient = true;
+
+	@Color(title = "Gradient Start Color", category = STYLE, subcategory = "Gradient", alpha = true)
 	public static PolyColor gradientStartColor = new PolyColor(75 << 24);
 
-	@Color(title = "Gradient end color", category = STYLE, alpha = true)
+	@Color(title = "Gradient End Color", category = STYLE, subcategory = "Gradient", alpha = true)
 	public static PolyColor gradientEndColor = new PolyColor(75 << 24);
 
-	@Slider(title = "Gradient rotation", category = STYLE, min = 0, max = 360)
+	@Slider(title = "Gradient Rotation", category = STYLE, subcategory = "Gradient", min = 0, max = 360)
 	public static int gradientRotation = 0;
 
-	@Slider(title = "Fade in", description = "Milliseconds until blur and background reach full strength.", category = ANIMATION, min = 1, max = 2000)
+	@Slider(title = "Fade Time (in milliseconds)", category = ANIMATIONS, subcategory = "Animations", min = 1, max = 2000)
 	public static int fadeTimeMillis = 300;
 
-	@Slider(title = "Fade out", description = "Milliseconds until blur and background disappear.", category = ANIMATION, min = 1, max = 2000)
+	@Slider(title = "Fade Out Time (in milliseconds)", category = ANIMATIONS, subcategory = "Animations", min = 1, max = 2000)
 	public static int fadeOutTimeMillis = 300;
 
-	@Dropdown(title = "Blur easing", category = ANIMATION, options = {"Flat", "Sine", "Quad", "Cubic", "Quart", "Quint", "Expo", "Circ", "Back", "Elastic"})
+	@Dropdown(title = "Blur Animation Curve", category = ANIMATIONS, subcategory = "Animations", options = {"Flat", "Sine", "Quad", "Cubic", "Quart", "Quint", "Expo", "Circ", "Back", "Elastic"})
 	public static Easing blurAnimationCurve = Easing.FLAT;
 
-	@Dropdown(title = "Background easing", category = ANIMATION, options = {"Flat", "Sine", "Quad", "Cubic", "Quart", "Quint", "Expo", "Circ", "Back", "Elastic"})
+	@Dropdown(title = "Background Gradient Animation Curve", category = ANIMATIONS, subcategory = "Animations", options = {"Flat", "Sine", "Quad", "Cubic", "Quart", "Quint", "Expo", "Circ", "Back", "Elastic"})
 	public static Easing backgroundAnimationCurve = Easing.FLAT;
 
 	private BlurConfig() {
