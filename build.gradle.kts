@@ -1,20 +1,20 @@
 plugins {
 	java
-	id("net.fabricmc.fabric-loom-remap") version "1.17.+"
-	id("ploceus") version "1.17.+"
+	id("net.fabricmc.fabric-loom-remap") version "1.20.+"
+	id("ploceus") version "1.20.+"
 }
 
 group = "eu.midnightdust.blur"
 version = "6.3.7+mc1.8.9-fabric"
 base.archivesName = "LegacyGuiBlur"
 
-val oneConfigVersion = "1.5.0"
+val oneConfigVersion = "1.11.3"
 
 repositories {
 	mavenLocal()
 	maven("https://moehreag.duckdns.org/maven/releases")
 	maven("https://repo.polyfrost.org/releases")
-	maven("https://maven.pkg.jetbrains.space/public/p/compose/dev") {
+	maven("https://packages.jetbrains.team/maven/p/cmp/dev") {
 		content { includeGroup("org.jetbrains.skiko") }
 	}
 	maven("https://maven.cloverclient.com/releases") {
@@ -47,7 +47,7 @@ dependencies {
 	ploceus.dependOsl("0.20.3")
 	modImplementation("com.terraformersmc:modmenu:0.5.0+mc1.8.9")
 	modImplementation("org.polyfrost.oneconfig:1.8.9-ornithe:$oneConfigVersion")
-	for (module in arrayOf("commands", "config", "config-impl", "events", "internal", "ui", "utils", "hud")) {
+	for (module in arrayOf("config", "config-impl", "events", "internal", "ui", "utils", "hud")) {
 		implementation("org.polyfrost.oneconfig:$module:$oneConfigVersion")
 	}
 }
