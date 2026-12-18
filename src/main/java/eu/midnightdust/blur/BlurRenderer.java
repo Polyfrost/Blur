@@ -36,6 +36,7 @@ public final class BlurRenderer extends GuiElement {
 	private static int shaderScale;
 	private static boolean blurTarget;
 	private static boolean backgroundTarget;
+	private static boolean reduced;
 	private static long transitionStarted;
 	private static float blurStart;
 	private static float backgroundStart;
@@ -57,7 +58,8 @@ public final class BlurRenderer extends GuiElement {
 
 		if (blurProgress < 0.001F) return;
 
-		float blurRadius = BlurConfig.radius * (isReducedBlur(minecraft.screen) ? 0.5F : 1F);
+		if (blurTarget) reduced = isReducedBlur(minecraft.screen);
+		float blurRadius = BlurConfig.radius * (reduced ? 0.5F : 1F);
 		int scale = downscaleFor(blurRadius);
 		if (!loadShader(minecraft, scale)) return;
 		for (PostPass pass : ((PostChainAccessor) shader).blur$getPasses()) {
@@ -206,6 +208,7 @@ public final class BlurRenderer extends GuiElement {
 		backgroundStart = 0F;
 		blurProgress = 0F;
 		backgroundProgress = 0F;
+		reduced = false;
 	}
 
 	private static boolean shouldBlur(Screen screen) {
