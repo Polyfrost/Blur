@@ -29,6 +29,7 @@ public final class BlurRenderer extends GuiElement {
 	private static final BlurRenderer GUI = new BlurRenderer();
 
 	private static PostChain shader;
+	private static RenderTarget shaderMain;
 	private static int shaderWidth;
 	private static int shaderHeight;
 	private static int shaderScale;
@@ -53,10 +54,7 @@ public final class BlurRenderer extends GuiElement {
 		updateTarget(minecraft.screen);
 		updateProgress();
 
-		if (blurProgress < 0.001F) {
-			closeShader();
-			return;
-		}
+		if (blurProgress < 0.001F) return;
 
 		float blurRadius = BlurConfig.radius * (isReducedBlur(minecraft.screen) ? 0.5F : 1F);
 		int scale = downscaleFor(blurRadius);
@@ -127,7 +125,7 @@ public final class BlurRenderer extends GuiElement {
 
 	private static boolean loadShader(Minecraft minecraft, int scale) {
 		RenderTarget main = minecraft.getRenderTarget();
-		if (shader != null && (shaderWidth != main.width || shaderHeight != main.height || shaderScale != scale)) {
+		if (shader != null && (shaderMain != main || shaderWidth != main.width || shaderHeight != main.height || shaderScale != scale)) {
 			closeShader();
 		}
 		if (shader != null) return true;
@@ -135,6 +133,7 @@ public final class BlurRenderer extends GuiElement {
 		try {
 			shader = new PostChain(minecraft.getTextureManager(), minecraft.getResourceManager(), main, SHADER);
 			buildPasses(main, scale);
+			shaderMain = main;
 			shaderWidth = main.width;
 			shaderHeight = main.height;
 			shaderScale = scale;
@@ -187,9 +186,10 @@ public final class BlurRenderer extends GuiElement {
 		return matrix;
 	}
 
-	private static void closeShader() {
+	public static void closeShader() {
 		if (shader != null) shader.close();
 		shader = null;
+		shaderMain = null;
 		shaderWidth = 0;
 		shaderHeight = 0;
 		shaderScale = 0;
