@@ -6,7 +6,7 @@ plugins {
 }
 
 group = "eu.midnightdust.blur"
-version = "6.3.7+mc1.8.9-fabric"
+version = "6.3.8+mc1.8.9-fabric"
 base.archivesName = "LegacyGuiBlur"
 
 val oneConfigVersion = "1.11.3"
