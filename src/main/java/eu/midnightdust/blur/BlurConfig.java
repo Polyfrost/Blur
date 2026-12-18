@@ -7,6 +7,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.Minecraft;
 import org.polyfrost.compose.render.PolyColor;
 import org.polyfrost.oneconfig.api.config.v1.Config;
 import org.polyfrost.oneconfig.api.config.v1.ConfigManager;
@@ -35,7 +36,7 @@ import java.util.Map;
 
 /**
  * OneConfig UI for Blur+'s config. {@code blur.json} is read and written in Blur+'s MidnightConfig schema so both
- * ports can share one file; {@code radius} is an extra key only this port uses.
+ * ports can share one file. The radius is in {@code options.txt} instead, like Blur+.
  */
 public final class BlurConfig extends Config {
 	private static final String SCREENS = "Screens";
@@ -99,8 +100,8 @@ public final class BlurConfig extends Config {
 	@Switch(title = "Use gradient", category = STYLE)
 	public static boolean useGradient = true;
 
-	@Slider(title = "Blur radius", category = STYLE, min = 0, max = 100)
-	public static int radius = 8;
+	@Slider(title = "Blur radius", description = "Shared with Menu Background Blurriness on newer versions.", category = STYLE, min = 0, max = MenuBlurriness.MAX)
+	public static int radius = MenuBlurriness.DEFAULT;
 
 	@Color(title = "Gradient start color", category = STYLE, alpha = true)
 	public static PolyColor gradientStartColor = new PolyColor(75 << 24);
@@ -139,6 +140,7 @@ public final class BlurConfig extends Config {
 
 	@Override
 	protected void onInitialized(Tree tree) {
+		MenuBlurriness.listen(value -> radius = value);
 		Path legacy = read();
 		if (configVersion < 3) {
 			forceEnabledScreens = add(forceEnabledScreens, "mezz.jei.gui.recipes.RecipesGui");
@@ -156,6 +158,8 @@ public final class BlurConfig extends Config {
 			}
 		}
 		migrateEnabled(false);
+		Minecraft minecraft = Minecraft.getInstance();
+		if (minecraft != null && minecraft.options != null && MenuBlurriness.takePendingSave()) minecraft.options.save();
 	}
 
 	static synchronized void migrateEnabled(boolean fromToggle) {
@@ -225,6 +229,8 @@ public final class BlurConfig extends Config {
 		}
 		// version 4 only appears in this port's own files and means the same as Blur+'s 3
 		if (configVersion == 4 && json.has("radius")) configVersion = 3;
+		JsonElement radius = json.get("radius");
+		if (radius != null && radius.isJsonPrimitive() && radius.getAsJsonPrimitive().isNumber()) MenuBlurriness.importOld(radius.getAsInt());
 	}
 
 	private static PolyColor readColor(JsonObject json, String field) {
@@ -260,6 +266,7 @@ public final class BlurConfig extends Config {
 	}
 
 	private static boolean write() {
+		if (MenuBlurriness.set(radius)) saveOptions();
 		if (writeBlocked) return false;
 		JsonObject json = new JsonObject();
 		for (Field field : fields()) {
@@ -286,7 +293,7 @@ public final class BlurConfig extends Config {
 		if (existing != null) {
 			for (Map.Entry<String, JsonElement> entry : existing.entrySet()) {
 				String key = entry.getKey();
-				if (!json.has(key) && !key.equals("gradientStartColor") && !key.equals("gradientEndColor") && !key.equals("enabled")) json.add(key, entry.getValue());
+				if (!json.has(key) && !key.equals("gradientStartColor") && !key.equals("gradientEndColor") && !key.equals("enabled") && !key.equals("radius")) json.add(key, entry.getValue());
 			}
 		}
 		if (writeBlocked) return false;
@@ -311,6 +318,11 @@ public final class BlurConfig extends Config {
 		}
 	}
 
+	private static void saveOptions() {
+		Minecraft minecraft = Minecraft.getInstance();
+		if (minecraft != null && minecraft.options != null) minecraft.options.save();
+	}
+
 	private static String colorKey(String field) {
 		return field.substring(0, field.length() - "Color".length());
 	}
@@ -319,7 +331,7 @@ public final class BlurConfig extends Config {
 		List<Field> fields = new ArrayList<>();
 		for (Field field : BlurConfig.class.getDeclaredFields()) {
 			int modifiers = field.getModifiers();
-			if (Modifier.isPublic(modifiers) && Modifier.isStatic(modifiers) && !Modifier.isFinal(modifiers)) fields.add(field);
+			if (Modifier.isPublic(modifiers) && Modifier.isStatic(modifiers) && !Modifier.isFinal(modifiers) && !field.getName().equals("radius")) fields.add(field);
 		}
 		return fields;
 	}
@@ -331,7 +343,7 @@ public final class BlurConfig extends Config {
 	private static void normalize() {
 		if (gradientStartColor == null) gradientStartColor = new PolyColor(75 << 24);
 		if (gradientEndColor == null) gradientEndColor = new PolyColor(75 << 24);
-		radius = clamp(radius, 0, 100);
+		radius = MenuBlurriness.clamp(radius);
 		gradientRotation = clamp(gradientRotation, 0, 360);
 		fadeTimeMillis = clamp(fadeTimeMillis, 1, 2000);
 		fadeOutTimeMillis = clamp(fadeOutTimeMillis, 1, 2000);

@@ -73,8 +73,8 @@ public final class BlurRenderer extends GuiElement {
 	}
 
 	private static int downscaleFor(float radius) {
-		if (radius >= 16F) return 4;
-		if (radius >= 6F) return 2;
+		if (radius >= 12F) return 4;
+		if (radius >= 3F) return 2;
 		return 1;
 	}
 
@@ -153,7 +153,7 @@ public final class BlurRenderer extends GuiElement {
 			low = next;
 		}
 		RenderTarget swap = addTarget("swap", low.width, low.height);
-		for (int i = 0; i < 2; i++) {
+		for (int i = 0; i < 3; i++) {
 			addPass(BLUR_PROGRAM, low, swap).getEffect().getUniform("BlurDir").set(1F, 0F);
 			addPass(BLUR_PROGRAM, swap, low).getEffect().getUniform("BlurDir").set(0F, 1F);
 		}
