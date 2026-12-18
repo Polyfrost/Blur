@@ -45,7 +45,7 @@ public final class BlurRenderer extends GuiElement {
 	}
 
 	public static void render() {
-		if (!BlurConfig.enabled) {
+		if (!BlurToggle.enabled()) {
 			disable();
 			return;
 		}
@@ -79,7 +79,7 @@ public final class BlurRenderer extends GuiElement {
 	}
 
 	public static boolean renderBackground(Screen screen) {
-		if (!BlurConfig.enabled) return false;
+		if (!BlurToggle.enabled()) return false;
 		// render() skips menus without a world
 		if (screen == Minecraft.getInstance().screen) {
 			updateTarget(screen);
@@ -208,7 +208,7 @@ public final class BlurRenderer extends GuiElement {
 	}
 
 	private static boolean shouldBlur(Screen screen) {
-		if (!BlurConfig.enabled || screen == null) return false;
+		if (!BlurToggle.enabled() || screen == null) return false;
 		String name = screen.getClass().getName();
 		if (BlurConfig.contains(BlurConfig.forceDisabledScreens, name)) return false;
 		if (BlurConfig.contains(BlurConfig.forceEnabledScreens, name)) return true;

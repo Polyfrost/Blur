@@ -17,6 +17,7 @@ import org.polyfrost.oneconfig.api.config.v1.annotations.Include;
 import org.polyfrost.oneconfig.api.config.v1.annotations.Slider;
 import org.polyfrost.oneconfig.api.config.v1.annotations.Switch;
 import org.polyfrost.oneconfig.api.config.v1.annotations.TextList;
+import org.polyfrost.oneconfig.api.ui.v1.ModToggles;
 
 import java.io.IOException;
 import java.io.Reader;
@@ -34,10 +35,9 @@ import java.util.Map;
 
 /**
  * OneConfig UI for Blur+'s config. {@code blur.json} is read and written in Blur+'s MidnightConfig schema so both
- * ports can share one file; {@code enabled} and {@code radius} are extra keys only this port uses.
+ * ports can share one file; {@code radius} is an extra key only this port uses.
  */
 public final class BlurConfig extends Config {
-	private static final String GENERAL = "General";
 	private static final String SCREENS = "Screens";
 	private static final String STYLE = "Style";
 	private static final String ANIMATION = "Animation";
@@ -48,14 +48,14 @@ public final class BlurConfig extends Config {
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 	// set when blur.json could not be read or backed up, so saving would destroy the only copy
 	private static boolean writeBlocked;
+	// "enabled": false from before the switch moved to BlurToggle, kept in blur.json until it is moved over
+	private static boolean disableOnMigrate;
+	private static boolean toggleReady;
 
 	public static final BlurConfig INSTANCE = new BlurConfig();
 
 	@Include
 	public static int configVersion = 3;
-
-	@Switch(title = "Enable GUI blur", description = "Disables blur on every screen without changing the individual screen settings.", category = GENERAL)
-	public static boolean enabled = true;
 
 	@Switch(title = "Blur containers", category = SCREENS)
 	public static boolean blurContainers = true;
@@ -155,6 +155,16 @@ public final class BlurConfig extends Config {
 				Blur.LOGGER.warn("Failed to retire {}", legacy, e);
 			}
 		}
+		migrateEnabled(false);
+	}
+
+	static synchronized void migrateEnabled(boolean fromToggle) {
+		if (fromToggle) toggleReady = true;
+		if (!toggleReady || !disableOnMigrate) return;
+		ModToggles.setEnabled(BlurToggle.KEY, false);
+		disableOnMigrate = false;
+		Blur.LOGGER.info("Moved Enable GUI blur = off to the shared {} switch", BlurToggle.KEY);
+		write();
 	}
 
 	private static Path file() {
@@ -208,6 +218,10 @@ public final class BlurConfig extends Config {
 			} catch (Exception e) {
 				Blur.LOGGER.warn("Ignoring invalid config value {}", name, e);
 			}
+		}
+		JsonElement enabled = json.get("enabled");
+		if (enabled != null && enabled.isJsonPrimitive() && enabled.getAsJsonPrimitive().isBoolean()) {
+			disableOnMigrate = !enabled.getAsBoolean();
 		}
 		// version 4 only appears in this port's own files and means the same as Blur+'s 3
 		if (configVersion == 4 && json.has("radius")) configVersion = 3;
@@ -266,12 +280,13 @@ public final class BlurConfig extends Config {
 				throw new IllegalStateException(e);
 			}
 		}
+		if (disableOnMigrate) json.addProperty("enabled", false);
 		// keep options only Blur+ has, such as rainbowMode
 		JsonObject existing = parse(file());
 		if (existing != null) {
 			for (Map.Entry<String, JsonElement> entry : existing.entrySet()) {
 				String key = entry.getKey();
-				if (!json.has(key) && !key.equals("gradientStartColor") && !key.equals("gradientEndColor")) json.add(key, entry.getValue());
+				if (!json.has(key) && !key.equals("gradientStartColor") && !key.equals("gradientEndColor") && !key.equals("enabled")) json.add(key, entry.getValue());
 			}
 		}
 		if (writeBlocked) return false;
