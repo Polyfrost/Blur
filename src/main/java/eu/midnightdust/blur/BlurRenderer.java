@@ -239,7 +239,8 @@ public final class BlurRenderer extends GuiElement {
 	}
 
 	private static boolean isReducedBlur(Screen screen) {
-		return BlurConfig.reduceInGameBlur && screen instanceof InventoryMenuScreen;
+		return BlurConfig.reduceInGameBlur && (screen instanceof InventoryMenuScreen || screen instanceof BookEditScreen
+			|| screen instanceof SignEditScreen || screen instanceof CommandBlockScreen || screen instanceof DeathScreen);
 	}
 
 	private static float interpolate(float start, float end, float progress) {
