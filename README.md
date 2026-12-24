@@ -16,4 +16,4 @@ The blur radius is newer versions' **Menu Background Blurriness**: `menuBackgrou
 ./gradlew build
 ```
 
-The release JAR is written to `build/libs/`.
+The release JAR is written to `versions/1.8.9-ornithe/build/libs/`.
