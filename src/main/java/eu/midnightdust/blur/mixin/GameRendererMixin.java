@@ -11,17 +11,17 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(GameRenderer.class)
 public abstract class GameRendererMixin {
     @Inject(method = "render(FJ)V", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/pipeline/RenderTarget;bindWrite(Z)V"))
-	private void blur$render(float tickDelta, long limitTime, CallbackInfo ci) {
-		BlurRenderer.render();
-	}
+    private void blur$render(float tickDelta, long limitTime, CallbackInfo ci) {
+        BlurRenderer.render();
+    }
 
-	@Inject(method = "render(FJ)V", at = @At("TAIL"))
-	private void blur$renderScreenId(float tickDelta, long limitTime, CallbackInfo ci) {
-		BlurRenderer.renderScreenId();
-	}
+    @Inject(method = "render(FJ)V", at = @At("TAIL"))
+    private void blur$renderScreenId(float tickDelta, long limitTime, CallbackInfo ci) {
+        BlurRenderer.renderScreenId();
+    }
 
-	@Inject(method = "reload", at = @At("HEAD"))
-	private void blur$reload(ResourceManager manager, CallbackInfo ci) {
-		BlurRenderer.closeShader();
-	}
+    @Inject(method = "reload", at = @At("HEAD"))
+    private void blur$reload(ResourceManager manager, CallbackInfo ci) {
+        BlurRenderer.closeShader();
+    }
 }
