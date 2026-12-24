@@ -14,6 +14,7 @@ import net.minecraft.client.gui.screen.inventory.menu.SignEditScreen;
 import net.minecraft.client.render.PostChain;
 import net.minecraft.client.render.PostPass;
 import net.minecraft.client.render.pipeline.RenderTarget;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.shaders.Uniform;
 import net.minecraft.resource.Identifier;
 import org.lwjgl.opengl.GL11;
@@ -73,6 +74,7 @@ public final class BlurRenderer extends GuiElement {
 		int filterMode = main.filterMode;
 		main.setFilterMode(GL11.GL_LINEAR);
 		shader.process(0F);
+		GlStateManager.enableDepthTest();
 		main.setFilterMode(filterMode);
 	}
 
