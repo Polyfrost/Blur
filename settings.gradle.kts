@@ -1,10 +1,46 @@
 pluginManagement {
-	repositories {
-		maven("https://maven.fabricmc.net/")
-		maven("https://maven.ornithemc.net/releases")
-		maven("https://maven.ornithemc.net/snapshots")
-		gradlePluginPortal()
-	}
+    repositories {
+        mavenCentral()
+        exclusiveContent {
+            forRepository { maven("https://repo.polyfrost.org/releases") { name = "PolyfrostReleases" } }
+            filter { includeGroupAndSubgroups("org.polyfrost") }
+        }
+        exclusiveContent {
+            forRepository { maven("https://maven.fabricmc.net/") { name = "FabricMC" } }
+            filter { includeGroupAndSubgroups("net.fabricmc") }
+        }
+        exclusiveContent {
+            forRepository { maven("https://maven.ornithemc.net/releases") { name = "OrnitheMC" } }
+            filter {
+                includeGroupAndSubgroups("net.ornithemc")
+                includeGroup("io.github.gaming32")
+            }
+        }
+        exclusiveContent {
+            forRepository { maven("https://maven.kikugie.dev/releases") { name = "KikuGie" } }
+            filter { includeGroup("dev.kikugie") }
+        }
+        exclusiveContent {
+            forRepository { maven("https://maven.kikugie.dev/snapshots") { name = "KikuGieSnapshots" } }
+            filter { includeGroup("dev.kikugie.fletching-table") }
+        }
+        exclusiveContent {
+            forRepository { gradlePluginPortal() }
+            filter {
+                includeGroup("me.modmuss50")
+                includeGroup("net.ltgt.gradle")
+                includeGroup("org.jetbrains.intellij.plugins")
+                includeGroup("org.gradle.toolchains")
+                includeGroup("gradle.plugin.org.jetbrains.gradle.plugin.idea-ext")
+            }
+        }
+    }
 }
 
-rootProject.name = "blur-ornithe-1.8.9"
+plugins {
+    id("org.polyfrost.mod.settings") version "0.1.+"
+}
+
+polyfrost {
+    versions("1.8.9-ornithe")
+}

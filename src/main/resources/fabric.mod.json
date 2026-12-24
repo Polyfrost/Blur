@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "blur",
-  "version": "${version}",
+  "version": "${mod_version}",
   "name": "Legacy GUI Blur",
   "description": "Configurable blur, gradients, and fade animations behind Minecraft GUIs",
   "authors": ["Motschen", "amiralimollaei", "tterrag1098", "Pyrofab"],
@@ -14,15 +14,16 @@
   "icon": "assets/blur/icon.png",
   "environment": "client",
   "entrypoints": {
-	"client-init": ["eu.midnightdust.blur.Blur"],
-	"modmenu": ["eu.midnightdust.blur.BlurModMenu"],
-	"oneconfig:toggle": ["eu.midnightdust.blur.BlurToggle"]
+    "client-init": ["eu.midnightdust.blur.Blur"],
+    "modmenu": ["eu.midnightdust.blur.BlurModMenu"],
+    "oneconfig:toggle": ["eu.midnightdust.blur.BlurToggle"]
   },
+  "accessWidener": "blur.ct",
   "mixins": ["blur.mixins.json"],
   "depends": {
-    "minecraft": "1.8.9",
-    "fabricloader": ">=0.19.3",
-    "oneconfig": ">=1.12.1",
+    "minecraft": "${minecraft_version_range}",
+    "fabricloader": ">=${loader_version}",
+    "oneconfig": ">=${oneconfig_version}",
     "osl-entrypoints": ">=0.6.1",
     "osl-lifecycle-events": ">=0.6.1"
   },

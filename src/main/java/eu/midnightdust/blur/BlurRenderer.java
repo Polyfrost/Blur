@@ -1,21 +1,20 @@
 package eu.midnightdust.blur;
 
-import eu.midnightdust.blur.mixin.PostChainAccessor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiElement;
-import net.minecraft.client.gui.screen.ChatScreen;
-import net.minecraft.client.gui.screen.CommandBlockScreen;
-import net.minecraft.client.gui.screen.DeathScreen;
-import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.screen.TitleScreen;
-import net.minecraft.client.gui.screen.inventory.BookEditScreen;
-import net.minecraft.client.gui.screen.inventory.menu.InventoryMenuScreen;
-import net.minecraft.client.gui.screen.inventory.menu.SignEditScreen;
-import net.minecraft.client.render.PostChain;
+import net.minecraft.client.gui.screens.ChatScreen;
+import net.minecraft.client.gui.screen.game.CommandBlockScreen;
+import net.minecraft.client.gui.screen.game.DeathScreen;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.gui.screen.game.BookEditScreen;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.gui.screen.game.SignEditScreen;
+import net.minecraft.client.renderer.PostChain;
 import net.minecraft.client.render.PostPass;
-import net.minecraft.client.render.pipeline.RenderTarget;
+import com.mojang.blaze3d.pipeline.RenderTarget;
 import net.minecraft.client.render.shaders.Uniform;
-import net.minecraft.resource.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.util.vector.Matrix4f;
 import org.polyfrost.oneconfig.api.ui.v1.OneConfigUI;
@@ -23,7 +22,7 @@ import org.polyfrost.oneconfig.api.ui.v1.OneConfigUI;
 import java.io.IOException;
 
 public final class BlurRenderer extends GuiElement {
-	private static final Identifier SHADER = new Identifier(Blur.MOD_ID, "shaders/post/fade_in_blur.json");
+    private static final ResourceLocation SHADER = new ResourceLocation(Blur.MOD_ID, "shaders/post/fade_in_blur.json");
 	// programs share the minecraft namespace on 1.8.9; OneConfig ships a fade_in_blur that would replace ours
 	private static final String BLUR_PROGRAM = "legacy_gui_blur";
 	private static final String COPY_PROGRAM = "legacy_gui_blur_copy";
@@ -63,13 +62,13 @@ public final class BlurRenderer extends GuiElement {
 		int scale = downscaleFor(blurRadius);
 		if (scale == 1 && blurRadius * blurProgress < 1F) return;
 		if (!loadShader(minecraft, scale)) return;
-		for (PostPass pass : ((PostChainAccessor) shader).blur$getPasses()) {
+        for (PostPass pass : shader.passes) {
 			Uniform radius = pass.getEffect().getUniform("Radius");
 			Uniform progress = pass.getEffect().getUniform("Progress");
 			if (radius != null) radius.set(blurRadius / scale);
 			if (progress != null) progress.set(blurProgress);
 		}
-		RenderTarget main = minecraft.getRenderTarget();
+        RenderTarget main = minecraft.getMainRenderTarget();
 		int filterMode = main.filterMode;
 		main.setFilterMode(GL11.GL_LINEAR);
 		shader.process(0F);
@@ -128,7 +127,7 @@ public final class BlurRenderer extends GuiElement {
 	}
 
 	private static boolean loadShader(Minecraft minecraft, int scale) {
-		RenderTarget main = minecraft.getRenderTarget();
+        RenderTarget main = minecraft.getMainRenderTarget();
 		if (shader != null && (shaderMain != main || shaderWidth != main.width || shaderHeight != main.height || shaderScale != scale)) {
 			closeShader();
 		}
@@ -166,7 +165,7 @@ public final class BlurRenderer extends GuiElement {
 
 	private static RenderTarget addTarget(String name, int width, int height) {
 		shader.addTempTarget(name, width, height);
-		RenderTarget target = ((PostChainAccessor) shader).blur$getTargets().get(name);
+        RenderTarget target = shader.getTempTarget(name);
 		target.setFilterMode(GL11.GL_LINEAR);
 		return target;
 	}
@@ -219,14 +218,14 @@ public final class BlurRenderer extends GuiElement {
 		if (BlurConfig.contains(BlurConfig.forceEnabledScreens, name)) return true;
 		if (OneConfigUI.isOneConfigScreen(screen)) return false;
 		// No world to blur, keep dirt
-		if (Minecraft.getInstance().world == null && !(screen instanceof TitleScreen)) return false;
+        if (Minecraft.getInstance().level == null && !(screen instanceof TitleScreen)) return false;
 		if (screen instanceof ChatScreen) return false;
 		if (screen instanceof TitleScreen) return BlurConfig.blurTitleScreen;
 		if (screen instanceof DeathScreen) return BlurConfig.blurDeathScreen;
 		if (screen instanceof BookEditScreen) return BlurConfig.blurBooks;
 		if (screen instanceof SignEditScreen) return BlurConfig.blurSigns;
 		if (screen instanceof CommandBlockScreen) return BlurConfig.blurCommandBlocks;
-		if (screen instanceof InventoryMenuScreen) return BlurConfig.blurContainers;
+        if (screen instanceof AbstractContainerScreen) return BlurConfig.blurContainers;
 		return true;
 	}
 
@@ -238,12 +237,12 @@ public final class BlurRenderer extends GuiElement {
 	public static void renderScreenId() {
 		Minecraft minecraft = Minecraft.getInstance();
 		if (BlurConfig.showScreenID && minecraft.screen != null) {
-			minecraft.textRenderer.drawWithShadow(minecraft.screen.getClass().getName(), 2F, 2F, 0xFF80DFFF);
+            minecraft.font.drawWithShadow(minecraft.screen.getClass().getName(), 2F, 2F, 0xFF80DFFF);
 		}
 	}
 
 	private static boolean isReducedBlur(Screen screen) {
-		return BlurConfig.reduceInGameBlur && (screen instanceof InventoryMenuScreen || screen instanceof BookEditScreen
+        return BlurConfig.reduceInGameBlur && (screen instanceof AbstractContainerScreen || screen instanceof BookEditScreen
 			|| screen instanceof SignEditScreen || screen instanceof CommandBlockScreen || screen instanceof DeathScreen);
 	}
 
