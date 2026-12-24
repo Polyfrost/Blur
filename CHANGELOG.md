@@ -52,6 +52,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Significantly improved blur shader performance based on modern Minecraft versions
+
+## [6.3.4] - 2026-10-02
+
+### Changed
+
 - Moved the settings to OneConfig's own config system
 
 ### Fixed
@@ -62,14 +67,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [6.3.3] - 2026-09-13
 
-### Added
-
-- Initial release for Fabric 1.8.9, ported from Blur+
-- Master Enable GUI blur switch in OneConfig, which keeps the individual screen settings when it's off
-
 ### Changed
 
 - Made disabled GUI blur a near-zero-cost early exit in the render path
+
+## [6.3.2] - 2026-09-13
+
+### Added
+
+- Master Enable GUI blur switch in OneConfig, which keeps the individual screen settings when it's off
+
+## [6.3.1] - 2026-09-13
+
+### Added
+
+- Initial release for Fabric 1.8.9, ported from Blur+
 
 ### Fixed
 
