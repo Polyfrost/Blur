@@ -14,7 +14,7 @@
   "icon": "assets/blur/icon.png",
   "environment": "client",
   "entrypoints": {
-    "client-init": ["eu.midnightdust.blur.Blur"],
+    "client-init": [{ "adapter": "kotlin", "value": "eu.midnightdust.blur.Blur" }],
     "modmenu": ["eu.midnightdust.blur.BlurModMenu"],
     "oneconfig:toggle": ["eu.midnightdust.blur.BlurToggle"]
   },
@@ -24,6 +24,7 @@
     "minecraft": "${minecraft_version_range}",
     "fabricloader": ">=${loader_version}",
     "oneconfig": ">=${oneconfig_version}",
+    "fabric-language-kotlin": "*",
     "osl-entrypoints": ">=0.6.1",
     "osl-lifecycle-events": ">=0.6.1"
   },

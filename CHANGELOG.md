@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Raised the minimum OneConfig version to 1.12.1
+- Raised the minimum Fabric Loader version to 0.19.5
+- Added Fabric Language Kotlin as a dependency, which OneConfig already requires
+
 ## [6.3.8] - 2026-12-19
 
 ### Changed
