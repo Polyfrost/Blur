@@ -9,7 +9,7 @@ group = "eu.midnightdust.blur"
 version = "6.3.8+mc1.8.9-fabric"
 base.archivesName = "LegacyGuiBlur"
 
-val oneConfigVersion = "1.11.3"
+val oneConfigVersion = "1.12.1"
 val modTogglesVersion = "1.0.0"
 
 repositories {
