@@ -15,6 +15,6 @@ class BlurModMenu : ModMenuApi {
         // Without Mod Menu the OneConfig compat layer still collects this factory
         // and would register a duplicate entry next to the native config
         if (!FabricLoader.getInstance().isModLoaded("modmenu")) return null
-        return ConfigScreenFactory { OneConfigUI.createScreen(OneConfigPages.modConfig(BlurConfig.id)) as Screen }
+        return ConfigScreenFactory { OneConfigUI.createScreen(OneConfigPages.modConfig(BlurConfig.id)) as Screen? }
     }
 }
