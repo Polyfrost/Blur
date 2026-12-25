@@ -1,0 +1,12 @@
+mod.id = "blur"
+mod.name = "Legacy GUI Blur"
+mod.version = "6.3.8"
+mod.group = "eu.midnightdust.blur"
+mod.description = "Configurable blur, gradients, and fade animations behind Minecraft GUIs"
+
+publish.modrinth = "DAQQfcTq"
+publish.github = "Polyfrost/Blur"
+
+["1.8.9"]
+deps.osl = "0.21.0"
+deps.modmenu = "0.5.0+mc1.8.9"
