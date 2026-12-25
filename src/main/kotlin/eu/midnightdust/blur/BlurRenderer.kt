@@ -1,6 +1,7 @@
 package eu.midnightdust.blur
 
 import com.mojang.blaze3d.pipeline.RenderTarget
+import com.mojang.blaze3d.platform.GlStateManager
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.GuiElement
 import net.minecraft.client.gui.screen.game.BookEditScreen
@@ -72,6 +73,7 @@ object BlurRenderer : GuiElement() {
         val filterMode = main.filterMode
         main.setFilterMode(GL11.GL_LINEAR)
         chain.process(0F)
+        GlStateManager.enableDepthTest()
         main.setFilterMode(filterMode)
     }
 

@@ -13,6 +13,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Raised the minimum Fabric Loader version to 0.19.5
 - Added Fabric Language Kotlin as a dependency, which OneConfig already requires
 
+### Fixed
+
+- Fixed the player in the inventory sometimes showing their back
+
 ## [6.3.8] - 2026-12-19
 
 ### Changed
