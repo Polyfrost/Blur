@@ -373,3 +373,4 @@ object BlurConfig : Config(FILE, "assets/blur/icon.png", "Legacy GUI Blur", Cate
 
 // written under other names, or no longer in blur.json
 private val REPLACED_KEYS = setOf("gradientStartColor", "gradientEndColor", "enabled", "radius")
+
