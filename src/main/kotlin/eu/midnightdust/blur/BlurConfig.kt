@@ -28,9 +28,9 @@ import kotlin.math.pow
 import kotlin.math.sin
 import kotlin.math.sqrt
 
-private const val SCREENS = "Screens"
-private const val STYLE = "Style"
-private const val ANIMATIONS = "Animations"
+private const val SCREENS = "blur.config.category.screens"
+private const val STYLE = "blur.config.category.style"
+private const val ANIMATIONS = "blur.config.category.animations"
 
 private const val FILE = "blur.json"
 private const val LEGACY_FILE = "legacyguiblur.json"
@@ -52,44 +52,44 @@ object BlurConfig : Config(FILE, "assets/blur/icon.png", "Legacy GUI Blur", Cate
     @JvmField
     var configVersion = 3
 
-    @Switch(title = "Apply Blur to Containers", category = SCREENS)
+    @Switch(title = "blur.config.blurContainers", category = SCREENS)
     @JvmField
     var blurContainers = true
 
-    @Switch(title = "Apply Blur to Books", category = SCREENS)
+    @Switch(title = "blur.config.blurBooks", category = SCREENS)
     @JvmField
     var blurBooks = true
 
-    @Switch(title = "Apply Blur to Signs", category = SCREENS)
+    @Switch(title = "blur.config.blurSigns", category = SCREENS)
     @JvmField
     var blurSigns = true
 
-    @Switch(title = "Apply Blur to Command Blocks", category = SCREENS)
+    @Switch(title = "blur.config.blurCommandBlocks", category = SCREENS)
     @JvmField
     var blurCommandBlocks = true
 
-    @Switch(title = "Apply Blur to Death Screen", category = SCREENS)
+    @Switch(title = "blur.config.blurDeathScreen", category = SCREENS)
     @JvmField
     var blurDeathScreen = false
 
-    @Switch(title = "Apply Blur to Title Screen", category = SCREENS)
+    @Switch(title = "blur.config.blurTitleScreen", category = SCREENS)
     @JvmField
     var blurTitleScreen = false
 
-    @Switch(title = "Darken Title Screen Background", category = SCREENS)
+    @Switch(title = "blur.config.darkenTitleScreen", category = SCREENS)
     @JvmField
     var darkenTitleScreen = false
 
-    @Switch(title = "Reduce Blur on In-Game Screens", category = SCREENS)
+    @Switch(title = "blur.config.reduceInGameBlur", category = SCREENS)
     @JvmField
     var reduceInGameBlur = false
 
-    @Switch(title = "Show Screen ID", description = "Shows the current screen's ID in the top left corner of the game window. Use it to find screen IDs to add to the fields below.", category = SCREENS, subcategory = "Advanced")
+    @Switch(title = "blur.config.showScreenID", description = "blur.config.showScreenID.description", category = SCREENS, subcategory = "blur.config.subcategory.advanced")
     @JvmField
     var showScreenID = false
 
     // null when OneConfig reloads a blur.json with a broken list
-    @TextList(title = "Force-enabled Screens", description = "Screens where the blur should be force-enabled", category = SCREENS, subcategory = "Advanced")
+    @TextList(title = "blur.config.forceEnabledScreens", description = "blur.config.forceEnabledScreens.description", category = SCREENS, subcategory = "blur.config.subcategory.advanced")
     @JvmField
     var forceEnabledScreens: Array<String>? = arrayOf(
         "dev.emi.emi.screen.RecipeScreen",
@@ -97,45 +97,45 @@ object BlurConfig : Config(FILE, "assets/blur/icon.png", "Legacy GUI Blur", Cate
         "me.shedaniel.rei.impl.client.gui.screen.DefaultDisplayViewingScreen",
     )
 
-    @TextList(title = "Force-disabled Screens", description = "Screens where the blur should be force-disabled", category = SCREENS, subcategory = "Advanced")
+    @TextList(title = "blur.config.forceDisabledScreens", description = "blur.config.forceDisabledScreens.description", category = SCREENS, subcategory = "blur.config.subcategory.advanced")
     @JvmField
     var forceDisabledScreens: Array<String>? = arrayOf(
         "net.irisshaders.iris.gui.screen.ShaderPackScreen",
     )
 
-    @Slider(title = "Radius", description = "Shared with Menu Background Blurriness on newer versions.", category = STYLE, subcategory = "Blur", min = 0F, max = MenuBlurriness.MAX.toFloat())
+    @Slider(title = "blur.config.radius", description = "blur.config.radius.description", category = STYLE, subcategory = "blur.config.subcategory.blur", min = 0F, max = MenuBlurriness.MAX.toFloat())
     @JvmField
     var radius = MenuBlurriness.DEFAULT
 
-    @Switch(title = "Gradient as Background", category = STYLE, subcategory = "Gradient")
+    @Switch(title = "blur.config.useGradient", category = STYLE, subcategory = "blur.config.subcategory.gradient")
     @JvmField
     var useGradient = true
 
-    @Color(title = "Gradient Start Color", category = STYLE, subcategory = "Gradient", alpha = true)
+    @Color(title = "blur.config.gradientStartColor", category = STYLE, subcategory = "blur.config.subcategory.gradient", alpha = true)
     @JvmField
     var gradientStartColor = PolyColor(75 shl 24)
 
-    @Color(title = "Gradient End Color", category = STYLE, subcategory = "Gradient", alpha = true)
+    @Color(title = "blur.config.gradientEndColor", category = STYLE, subcategory = "blur.config.subcategory.gradient", alpha = true)
     @JvmField
     var gradientEndColor = PolyColor(75 shl 24)
 
-    @Slider(title = "Gradient Rotation", category = STYLE, subcategory = "Gradient", min = 0F, max = 360F)
+    @Slider(title = "blur.config.gradientRotation", category = STYLE, subcategory = "blur.config.subcategory.gradient", min = 0F, max = 360F)
     @JvmField
     var gradientRotation = 0
 
-    @Slider(title = "Fade Time (in milliseconds)", category = ANIMATIONS, subcategory = "Animations", min = 1F, max = 2000F)
+    @Slider(title = "blur.config.fadeTimeMillis", category = ANIMATIONS, subcategory = "blur.config.subcategory.animations", min = 1F, max = 2000F)
     @JvmField
     var fadeTimeMillis = 300
 
-    @Slider(title = "Fade Out Time (in milliseconds)", category = ANIMATIONS, subcategory = "Animations", min = 1F, max = 2000F)
+    @Slider(title = "blur.config.fadeOutTimeMillis", category = ANIMATIONS, subcategory = "blur.config.subcategory.animations", min = 1F, max = 2000F)
     @JvmField
     var fadeOutTimeMillis = 300
 
-    @Dropdown(title = "Blur Animation Curve", category = ANIMATIONS, subcategory = "Animations", options = ["Flat", "Sine", "Quad", "Cubic", "Quart", "Quint", "Expo", "Circ", "Back", "Elastic"])
+    @Dropdown(title = "blur.config.blurAnimationCurve", category = ANIMATIONS, subcategory = "blur.config.subcategory.animations", options = ["blur.config.blurAnimationCurve.option.flat", "blur.config.blurAnimationCurve.option.sine", "blur.config.blurAnimationCurve.option.quad", "blur.config.blurAnimationCurve.option.cubic", "blur.config.blurAnimationCurve.option.quart", "blur.config.blurAnimationCurve.option.quint", "blur.config.blurAnimationCurve.option.expo", "blur.config.blurAnimationCurve.option.circ", "blur.config.blurAnimationCurve.option.back", "blur.config.blurAnimationCurve.option.elastic"])
     @JvmField
     var blurAnimationCurve = Easing.FLAT
 
-    @Dropdown(title = "Background Gradient Animation Curve", category = ANIMATIONS, subcategory = "Animations", options = ["Flat", "Sine", "Quad", "Cubic", "Quart", "Quint", "Expo", "Circ", "Back", "Elastic"])
+    @Dropdown(title = "blur.config.backgroundAnimationCurve", category = ANIMATIONS, subcategory = "blur.config.subcategory.animations", options = ["blur.config.backgroundAnimationCurve.option.flat", "blur.config.backgroundAnimationCurve.option.sine", "blur.config.backgroundAnimationCurve.option.quad", "blur.config.backgroundAnimationCurve.option.cubic", "blur.config.backgroundAnimationCurve.option.quart", "blur.config.backgroundAnimationCurve.option.quint", "blur.config.backgroundAnimationCurve.option.expo", "blur.config.backgroundAnimationCurve.option.circ", "blur.config.backgroundAnimationCurve.option.back", "blur.config.backgroundAnimationCurve.option.elastic"])
     @JvmField
     var backgroundAnimationCurve = Easing.FLAT
 
@@ -373,4 +373,3 @@ object BlurConfig : Config(FILE, "assets/blur/icon.png", "Legacy GUI Blur", Cate
 
 // written under other names, or no longer in blur.json
 private val REPLACED_KEYS = setOf("gradientStartColor", "gradientEndColor", "enabled", "radius")
-
