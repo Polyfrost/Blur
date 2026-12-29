@@ -1,3 +1,4 @@
 classTweaker v1 named
 
 accessible field net/minecraft/client/renderer/PostChain passes Ljava/util/List;
+accessible field net/minecraft/client/renderer/PostChain customRenderTargets Ljava/util/Map;

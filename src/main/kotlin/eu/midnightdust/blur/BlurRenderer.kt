@@ -166,8 +166,9 @@ object BlurRenderer : GuiElement() {
     }
 
     private fun addTarget(chain: PostChain, name: String, width: Int, height: Int): RenderTarget {
-        chain.addTempTarget(name, width, height)
-        val target = chain.getTempTarget(name)
+        // addTempTarget would add a depth buffer, which no pass uses
+        val target = RenderTarget(width, height, false)
+        chain.customRenderTargets[name] = target
         target.setFilterMode(GL11.GL_LINEAR)
         return target
     }
