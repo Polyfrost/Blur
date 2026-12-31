@@ -38,6 +38,8 @@ jobs:
           - {mc: '1.21.11', blur: fixed, mods: armor, probe: 'no', expect: title}
           - {mc: '1.21.11', blur: released, mods: none, probe: 'yes', expect: probefail}
           - {mc: '1.21.11', blur: fixed, mods: armor, probe: 'yes', expect: title}
+          - {mc: '1.21.9', jar: '1.21.8', blur: released, mods: none, probe: 'yes', expect: probefail}
+          - {mc: '1.21.9', jar: '1.21.8', blur: fixed, mods: none, probe: 'yes', expect: probefail}
           - {mc: '26.3', blur: released, mods: none, probe: 'yes', expect: probefail}
           - {mc: '26.3', blur: fixed, mods: none, probe: 'yes', expect: title}
           - {mc: '26.4', blur: released, mods: none, probe: 'yes', expect: title}
@@ -52,7 +54,7 @@ jobs:
           java-version: 25
       - uses: actions/download-artifact@v4
         with:
-          name: jar-${{ matrix.mc }}-fabric
+          name: jar-${{ matrix.jar || matrix.mc }}-fabric
           path: fixed
       - run: sudo apt-get update && sudo apt-get install -y xvfb imagemagick libgl1-mesa-dri libglx-mesa0 mesa-vulkan-drivers libopenal1 libegl1 libgles2 libegl-mesa0
       - run: pipx install portablemc==4.4.1

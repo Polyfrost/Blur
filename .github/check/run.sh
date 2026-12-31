@@ -9,6 +9,7 @@ printf 'onboardAccessibility:false\nnarrator:0\npauseOnLostFocus:false\n' > "$wo
 get() { curl -fsSL --retry 3 -o "$work/mods/$(basename "$1" | sed 's/%2B/+/g')" "$1"; }
 m=https://cdn.modrinth.com/data
 case $mc in
+    1.21.9) get $m/P7dR8mSH/versions/vczmWJBj/fabric-api-0.134.1%2B1.21.9.jar; released=$m/NK39zBp2/versions/xWMtcDB9/blur-fabric-6.4.0%2B1.21.8.jar ;;
     1.21.11) get $m/P7dR8mSH/versions/aBAd8A8F/fabric-api-0.141.7%2B1.21.11.jar; released=$m/NK39zBp2/versions/Pxp7AHo5/blur-fabric-6.4.0%2B1.21.11.jar ;;
     26.3) get $m/P7dR8mSH/versions/uim1dISX/fabric-api-0.170.0%2B26.3.jar; released=$m/NK39zBp2/versions/Zh4scRaX/blur-fabric-6.4.0%2B26.3.jar ;;
     26.4) get $m/P7dR8mSH/versions/ePTbzLyF/fabric-api-0.170.0%2B26.4.1.jar; released=$m/NK39zBp2/versions/tZ6p0vMX/blur-fabric-6.4.0%2B26.4.jar ;;
@@ -40,13 +41,13 @@ if [ "$probe" = yes ]; then
 fi
 ls "$work/mods"
 
-export JAVA_TOOL_OPTIONS="$opts"
-xvfb-run -a -s '-screen 0 1280x720x24' bash -c '
+export JAVA_TOOL_OPTIONS="$opts" LIBGL_ALWAYS_SOFTWARE=1 MESA_GL_VERSION_OVERRIDE=4.5
+xvfb-run -a -s '-screen 0 1280x720x24 +extension GLX' bash -c '
     "$@" > console.log 2>&1 &
     pid=$!
     for i in $(seq 120); do
         kill -0 $pid 2>/dev/null || break
-        grep -q "Sound engine started\|OpenAL initialized\|#@!@# Game crashed" "$0/logs/latest.log" 2>/dev/null && break
+        grep -q "gui.png-atlas\|#@!@# Game crashed" "$0/logs/latest.log" 2>/dev/null && break
         sleep 5
     done
     sleep 60
@@ -59,14 +60,17 @@ cp console.log shots/
 cp "$work/logs/latest.log" shots/ 2>/dev/null
 cp -r "$work/crash-reports" shots/ 2>/dev/null
 log=shots/latest.log
+all=(shots/latest.log shots/console.log shots/crash-reports/*.txt)
 state=$(cat state)
 echo "state: $state"
-grep -E 'PROBE|Game crashed|Critical injection|InjectionError|Scanned 0|Sound engine started|MixinApplyError|Mixin apply.*failed' "$log" | head -30
-ok=$(grep -c 'PROBE ok' "$log"); fail=$(grep -c 'PROBE fail' "$log")
+grep -hE 'PROBE|Game crashed|Critical injection|InjectionError|Scanned 0|Sound engine started|MixinApplyError|Mixin apply.*failed|No supported graphics' "${all[@]}" 2>/dev/null | cut -c1-300 | head -30
+count() { grep -hoE "PROBE $1 [^ ]+" shots/latest.log shots/console.log | sort -u | wc -l | tr -d ' '; }
+ok=$(count ok); fail=$(count fail)
+rendered() { grep -q 'gui.png-atlas' "$log" && ! grep -q 'No supported graphics' "$log"; }
 case $expect in
-    crash) [ "$state" = exited ] && grep -q 'MixinBook' "$log" ;;
-    title) [ "$state" = alive ] && ! grep -q 'Game crashed\|MixinBook.*failed' "$log" && grep -q 'Sound engine started' "$log" && { [ "$probe" = no ] || [ "$ok" = 3 ]; } ;;
-    probefail) [ "$fail" = 3 ] ;;
+    crash) [ "$state" = exited ] && grep -qs 'Critical injection.*MixinBook\|MixinBook.*from mod blur failed' "${all[@]}" ;;
+    title) [ "$state" = alive ] && ! grep -qs 'Game crashed\|MixinBook.*failed' "${all[@]}" && rendered && { [ "$probe" = no ] || [ "$ok" = 3 ]; } ;;
+    probefail) [ "$fail" = 3 ] && rendered ;;
 esac
 result=$?
 echo "expected $expect, probe ok=$ok fail=$fail, result=$result"
