@@ -1,0 +1,64 @@
+name: Node check
+on:
+  push:
+    branches: ['support/book-screen-crash-check']
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [1.21.1-fabric, 1.21.1-neoforge, 1.21.5-fabric, 1.21.5-neoforge, 1.21.8-fabric, 1.21.8-neoforge, 1.21.10-fabric, 1.21.10-neoforge, 1.21.11-fabric, 1.21.11-neoforge, 26.1-fabric, 26.1-neoforge, 26.2-fabric, 26.2-neoforge, 26.3-fabric, 26.3-neoforge, 26.4-fabric, 26.4-neoforge]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: |
+            21
+            25
+      - uses: gradle/actions/setup-gradle@v4
+      - run: bash ./gradlew :${{ matrix.node }}:build --stacktrace
+      - run: bash .github/check/targets.sh ${{ matrix.node }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jar-${{ matrix.node }}
+          path: versions/${{ matrix.node }}/build/libs/*.jar
+  game:
+    needs: build
+    if: ${{ !cancelled() }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {mc: '1.21.11', blur: released, mods: armor, probe: 'no', expect: crash}
+          - {mc: '1.21.11', blur: fixed, mods: armor, probe: 'no', expect: title}
+          - {mc: '1.21.11', blur: released, mods: none, probe: 'yes', expect: probefail}
+          - {mc: '1.21.11', blur: fixed, mods: armor, probe: 'yes', expect: title}
+          - {mc: '26.3', blur: released, mods: none, probe: 'yes', expect: probefail}
+          - {mc: '26.3', blur: fixed, mods: none, probe: 'yes', expect: title}
+          - {mc: '26.4', blur: released, mods: none, probe: 'yes', expect: title}
+          - {mc: '26.4', blur: fixed, mods: none, probe: 'yes', expect: title}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+      - uses: actions/download-artifact@v4
+        with:
+          name: jar-${{ matrix.mc }}-fabric
+          path: fixed
+      - run: sudo apt-get update && sudo apt-get install -y xvfb imagemagick libgl1-mesa-dri libglx-mesa0 mesa-vulkan-drivers libopenal1 libegl1 libgles2 libegl-mesa0
+      - run: pipx install portablemc==4.4.1
+      - run: bash .github/check/run.sh ${{ matrix.mc }} ${{ matrix.blur }} ${{ matrix.mods }} ${{ matrix.probe }} ${{ matrix.expect }}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: game-${{ matrix.mc }}-${{ matrix.blur }}-${{ matrix.mods }}-probe-${{ matrix.probe }}
+          path: shots
