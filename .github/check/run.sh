@@ -9,7 +9,7 @@ printf 'onboardAccessibility:false\nnarrator:0\npauseOnLostFocus:false\n' > "$wo
 get() { curl -fsSL --retry 3 -o "$work/mods/$(basename "$1" | sed 's/%2B/+/g')" "$1"; }
 m=https://cdn.modrinth.com/data
 case $mc in
-    1.21.9) get $m/P7dR8mSH/versions/vczmWJBj/fabric-api-0.134.1%2B1.21.9.jar; released=$m/NK39zBp2/versions/xWMtcDB9/blur-fabric-6.4.0%2B1.21.8.jar ;;
+    1.21.9) get $m/P7dR8mSH/versions/vczmWJBj/fabric-api-0.134.1%2B1.21.9.jar; released=$m/NK39zBp2/versions/xWMtcDB9/blur-fabric-6.4.0%2B1.21.8.jar; get 'https://cdn.modrinth.com/data/codAaoxh/versions/3xmZBfDr/midnightlib-fabric-1.10.1%2B1.21.10.jar' ;;
     1.21.11) get $m/P7dR8mSH/versions/aBAd8A8F/fabric-api-0.141.7%2B1.21.11.jar; released=$m/NK39zBp2/versions/Pxp7AHo5/blur-fabric-6.4.0%2B1.21.11.jar ;;
     26.3) get $m/P7dR8mSH/versions/uim1dISX/fabric-api-0.170.0%2B26.3.jar; released=$m/NK39zBp2/versions/Zh4scRaX/blur-fabric-6.4.0%2B26.3.jar ;;
     26.4) get $m/P7dR8mSH/versions/ePTbzLyF/fabric-api-0.170.0%2B26.4.1.jar; released=$m/NK39zBp2/versions/tZ6p0vMX/blur-fabric-6.4.0%2B26.4.jar ;;
