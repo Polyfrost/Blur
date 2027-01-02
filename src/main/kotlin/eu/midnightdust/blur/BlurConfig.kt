@@ -161,8 +161,11 @@ object BlurConfig : Config(FILE, "assets/blur/icon.png", "Legacy GUI Blur", Cate
         for (option in listOf("gradientStartColor", "gradientEndColor", "gradientRotation", "backgroundAnimationCurve", "darkenTitleScreen")) {
             tree.addDependency(option, "useGradient")
         }
-        tree.getProp("darkenTitleScreen").disabledWhen(tree.getProp("blurTitleScreen"), tree.getProp("forceEnabledScreens")) {
-            !blurTitleScreen && forceEnabledScreens?.contains(TitleScreen::class.java.name) != true
+        tree.getProp("darkenTitleScreen").disabledWhen(
+            tree.getProp("blurTitleScreen"), tree.getProp("forceEnabledScreens"), tree.getProp("forceDisabledScreens"),
+        ) {
+            val title = TitleScreen::class.java.name
+            forceDisabledScreens?.contains(title) == true || (!blurTitleScreen && forceEnabledScreens?.contains(title) != true)
         }
         // retire the legacy file only once blur.json holds its values, so a crash in between re-imports it
         if (write() && legacy != null) {
