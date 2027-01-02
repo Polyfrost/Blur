@@ -5,16 +5,19 @@ import com.google.gson.JsonElement
 import com.google.gson.JsonObject
 import net.fabricmc.loader.api.FabricLoader
 import net.minecraft.client.Minecraft
+import net.minecraft.client.gui.screens.TitleScreen
 import org.polyfrost.compose.render.PolyColor
 import org.polyfrost.oneconfig.api.config.v1.Config
 import org.polyfrost.oneconfig.api.config.v1.ConfigManager
 import org.polyfrost.oneconfig.api.config.v1.Tree
+import org.polyfrost.oneconfig.api.config.v1.addDependency
 import org.polyfrost.oneconfig.api.config.v1.annotations.Color
 import org.polyfrost.oneconfig.api.config.v1.annotations.Dropdown
 import org.polyfrost.oneconfig.api.config.v1.annotations.Include
 import org.polyfrost.oneconfig.api.config.v1.annotations.Slider
 import org.polyfrost.oneconfig.api.config.v1.annotations.Switch
 import org.polyfrost.oneconfig.api.config.v1.annotations.TextList
+import org.polyfrost.oneconfig.api.config.v1.disabledWhen
 import org.polyfrost.oneconfig.api.ui.v1.ModToggles
 import java.io.IOException
 import java.lang.reflect.Field
@@ -155,6 +158,12 @@ object BlurConfig : Config(FILE, "assets/blur/icon.png", "Legacy GUI Blur", Cate
             configVersion = 3
         }
         normalize()
+        for (option in listOf("gradientStartColor", "gradientEndColor", "gradientRotation", "backgroundAnimationCurve", "darkenTitleScreen")) {
+            tree.addDependency(option, "useGradient")
+        }
+        tree.getProp("darkenTitleScreen").disabledWhen(tree.getProp("blurTitleScreen"), tree.getProp("forceEnabledScreens")) {
+            !blurTitleScreen && forceEnabledScreens?.contains(TitleScreen::class.java.name) != true
+        }
         // retire the legacy file only once blur.json holds its values, so a crash in between re-imports it
         if (write() && legacy != null) {
             try {
